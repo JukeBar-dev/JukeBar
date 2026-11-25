@@ -1,0 +1,12 @@
+{
+  "nom": "Le JukeBar",
+  "adresse": {
+    "rue": "258 rue de Bourgogne",
+    "codePostal": "45000",
+    "ville": "Orléans"
+  },
+  "telephone": null,
+  "email": null,
+  "instagram": "https://www.instagram.com/lejukebar/",
+  "horaires": null
+}

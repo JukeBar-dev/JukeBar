@@ -87,3 +87,42 @@ Arrête la vérification avec `Ctrl+C` dans le terminal une fois que tu as vu qu
 3. Nouveau bloc dans `src/data/events.json`
 4. `npm run dev` pour vérifier
 5. Publier
+
+---
+
+# Modifier les infos pratiques (horaires, téléphone, email)
+
+Les infos affichées sur la page d'accueil, dans le pied de page et transmises à Google sont toutes dans **un seul fichier** : `src/data/infos.json`.
+
+```json
+{
+  "nom": "Le JukeBar",
+  "adresse": {
+    "rue": "258 rue de Bourgogne",
+    "codePostal": "45000",
+    "ville": "Orléans"
+  },
+  "telephone": "02 38 12 34 56",
+  "email": "contact@exemple.fr",
+  "instagram": "https://www.instagram.com/lejukebar/",
+  "horaires": {
+    "lundi": "fermé",
+    "mardi": "18:00-01:00",
+    "mercredi": "18:00-01:00",
+    "jeudi": "18:00-02:00",
+    "vendredi": "18:00-02:00",
+    "samedi": "18:00-02:00",
+    "dimanche": "fermé"
+  }
+}
+```
+
+| Champ | Ce que c'est | Si inconnu |
+|---|---|---|
+| `telephone` | Numéro affiché et cliquable sur mobile | `null` → masqué |
+| `email` | Adresse de contact | `null` → masquée |
+| `horaires` | Un horaire par jour au format `"HH:MM-HH:MM"`, ou `"fermé"` | `null` → le bloc Horaires est masqué |
+
+- Pour une fermeture après minuit, écris simplement l'heure du lendemain : `"18:00-02:00"`.
+- Les infos doivent être **identiques** à celles de la fiche Google Business Profile.
+- Si un horaire est mal écrit, `npm run build` s'arrête avec un message qui indique le jour en erreur.

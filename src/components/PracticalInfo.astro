@@ -1,0 +1,49 @@
+---
+import { infos, lienGoogleMaps, telephoneInternational, heureLisible } from "../lib/infos";
+---
+
+<section class="practical-info" aria-labelledby="practical-info-title">
+  <h2 id="practical-info-title" class="sr-only">Infos pratiques</h2>
+
+  <div class="practical-info__grid">
+    <div class="practical-info__item">
+      <h3>Adresse</h3>
+      <address>
+        {infos.adresse.rue}<br />
+        {infos.adresse.codePostal} {infos.adresse.ville}
+      </address>
+      <a href={lienGoogleMaps} target="_blank" rel="noreferrer">Voir sur Google Maps</a>
+    </div>
+
+    {infos.horaires && (
+      <div class="practical-info__item">
+        <h3>Horaires</h3>
+        <dl class="practical-info__hours">
+          {infos.horaires.map((c) => (
+            <div>
+              <dt>{c.jour}</dt>
+              <dd>
+                {c.ouverture && c.fermeture
+                  ? `${heureLisible(c.ouverture)} – ${heureLisible(c.fermeture)}`
+                  : "Fermé"}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    )}
+
+    <div class="practical-info__item">
+      <h3>Contact</h3>
+      <ul>
+        {infos.telephone && (
+          <li><a href={`tel:${telephoneInternational(infos.telephone)}`}>{infos.telephone}</a></li>
+        )}
+        {infos.email && (
+          <li><a href={`mailto:${infos.email}`}>{infos.email}</a></li>
+        )}
+        <li><a href={infos.instagram}>@lejukebar sur Instagram</a></li>
+      </ul>
+    </div>
+  </div>
+</section>

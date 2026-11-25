@@ -173,6 +173,65 @@ h1 {
   margin-bottom: 3rem;
 }
 
+.practical-info__grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1.5rem 3rem;
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.practical-info__item {
+  min-width: 12rem;
+}
+
+.practical-info h3 {
+  margin: 0 0 0.5rem;
+  font-family: "League Spartan", sans-serif;
+  font-size: 0.95rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--neon-magenta);
+}
+
+.practical-info address {
+  font-style: normal;
+  margin-bottom: 0.35rem;
+}
+
+.practical-info ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.practical-info li + li {
+  margin-top: 0.35rem;
+}
+
+.practical-info__hours {
+  margin: 0;
+  display: grid;
+  gap: 0.2rem;
+}
+
+.practical-info__hours div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1.25rem;
+}
+
+.practical-info__hours dt {
+  text-transform: capitalize;
+}
+
+.practical-info__hours dd {
+  margin: 0;
+  color: var(--text);
+}
+
 .practical-info a {
   color: var(--neon-cyan);
   text-decoration: none;
