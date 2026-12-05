@@ -38,6 +38,7 @@ Tu vas voir une liste de blocs comme celui-ci :
 {
   "identifiant": "ricard",
   "titre": "Soirée Ricard",
+  "categorie": "Partenaire",
   "date": "2026-09-26",
   "dossierPhotos": "ricard",
   "photographe": null,
@@ -53,6 +54,7 @@ Tu vas voir une liste de blocs comme celui-ci :
 |---|---|---|
 | `identifiant` | Le nom qui apparaît dans l'adresse du site (sans espaces, sans accents) | `"noel2026"` |
 | `titre` | Le nom de la soirée affiché sur le site | `"Soirée de Noël"` |
+| `categorie` | Le type de soirée, utilisé par le filtre de l'accueil. Réutilise exactement la même orthographe pour les soirées du même type (sinon un nouveau filtre apparaît). Mets `null` si aucune | `"Thème"`, `"Partenaire"`, `"Anniversaire"` ou `null` |
 | `date` | La date de la soirée, au format `AAAA-MM-JJ` | `"2026-12-24"` |
 | `dossierPhotos` | **Doit être identique** au nom du dossier créé à l'étape 1 | `"noel2026"` |
 | `photographe` | Le nom du photographe, ou `null` si pas de photographe | `"Thelull"` ou `null` |
