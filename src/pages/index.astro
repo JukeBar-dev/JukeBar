@@ -3,10 +3,11 @@ import Layout from "../layouts/Layout.astro";
 import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
 import EventCard from "../components/EventCard.astro";
+import PracticalInfo from "../components/PracticalInfo.astro";
 import events from "../data/events.json";
 
 const sortedEvents = [...events].sort(
-  (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()
+  (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime(),
 );
 ---
 
@@ -17,14 +18,9 @@ const sortedEvents = [...events].sort(
   <Header />
   <main id="main">
     <h1 class="sr-only">Le JukeBar</h1>
-    <p class="hero-tagline">Bar à la rue Bourgogne</p>
+    <p class="hero-tagline">Good Vibes <em>&amp;</em> Cocktails</p>
 
-    <section class="practical-info" aria-label="Informations pratiques">
-      <p>258 rue de Bourgogne, Orléans</p>
-      <p>
-        <a href="https://www.instagram.com/lejukebar/">@lejukebar sur Instagram</a>
-      </p>
-    </section>
+    <PracticalInfo />
 
     <section aria-label="Soirées">
       <div class="events-grid">

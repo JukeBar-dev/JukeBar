@@ -2,6 +2,7 @@
 import "../styles/global.css";
 import BackToTop from "../components/BackToTop.astro";
 import Analytics from "@vercel/analytics/astro";
+import { infos, lienGoogleMaps, telephoneInternational, horairesSchema } from "../lib/infos";
 
 interface Props {
   title: string;
@@ -35,12 +36,16 @@ const barSchema = {
   logo: new URL("/logo.png", Astro.site).toString(),
   address: {
     "@type": "PostalAddress",
-    streetAddress: "258 rue de Bourgogne",
-    postalCode: "45000",
-    addressLocality: "Orléans",
+    streetAddress: infos.adresse.rue,
+    postalCode: infos.adresse.codePostal,
+    addressLocality: infos.adresse.ville,
     addressCountry: "FR",
   },
-  sameAs: ["https://www.instagram.com/lejukebar/"],
+  hasMap: lienGoogleMaps,
+  ...(infos.telephone && { telephone: telephoneInternational(infos.telephone) }),
+  ...(infos.email && { email: infos.email }),
+  ...(infos.horaires && { openingHoursSpecification: horairesSchema() }),
+  sameAs: [infos.instagram],
 };
 
 const schemas = [barSchema, ...structuredData];
@@ -62,7 +67,7 @@ const schemas = [barSchema, ...structuredData];
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&family=League+Spartan:wght@700;800;900&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&family=League+Spartan:wght@700;800;900&family=Instrument+Serif:ital@0;1&display=swap"
       rel="stylesheet"
     />
 

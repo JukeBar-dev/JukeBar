@@ -154,36 +154,116 @@ h1 {
 
 .hero-tagline {
   text-align: center;
-  font-family: "League Spartan", sans-serif;
-  font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: 0.02em;
-  font-size: clamp(2.1rem, 7vw, 3.2rem);
-  line-height: 1.2;
-  margin: 0 0 1.25rem;
+  font-family: "Instrument Serif", serif;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  font-size: clamp(2.7rem, 9vw, 4.4rem);
+  line-height: 1.05;
+  margin: 0 0 1.5rem;
   color: transparent;
-  -webkit-text-stroke: 1.8px var(--neon-cyan);
-  filter: drop-shadow(0 0 4px var(--neon-cyan)) drop-shadow(0 0 12px var(--neon-magenta))
-    drop-shadow(0 0 22px rgba(255, 63, 194, 0.5));
+  -webkit-text-stroke: 1.3px var(--neon-cyan);
+  filter: drop-shadow(0 0 3px var(--neon-cyan)) drop-shadow(0 0 10px var(--neon-magenta))
+    drop-shadow(0 0 20px rgba(255, 63, 194, 0.5));
+}
+
+.hero-tagline em {
+  font-style: italic;
 }
 
 .practical-info {
   text-align: center;
+  margin: 0 auto 3rem;
+  max-width: 640px;
+}
+
+main .practical-info__title {
+  margin: 0 0 1rem;
+  padding-left: 0;
+  border-left: 0;
+  font-family: "League Spartan", sans-serif;
+  font-size: 0.95rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--neon-magenta);
+}
+
+.hours-strip {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.hours-strip__day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.75rem 0.25rem;
+  border-radius: 12px;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.1);
   color: var(--text-muted);
-  margin-bottom: 3rem;
+  transition: box-shadow 0.25s ease, color 0.25s ease;
 }
 
-.practical-info a {
+.hours-strip__name {
+  font-family: "League Spartan", sans-serif;
+  font-weight: 800;
+  font-size: 0.95rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text);
+}
+
+.hours-strip__time {
+  display: flex;
+  flex-direction: column;
+  font-size: 0.9rem;
+  line-height: 1.35;
+}
+
+.hours-strip__day.is-closed {
+  box-shadow: none;
+  outline: 1px dashed rgba(255, 255, 255, 0.18);
+  outline-offset: -1px;
+  color: rgba(198, 193, 214, 0.55);
+}
+
+.hours-strip__day.is-closed .hours-strip__name {
+  color: rgba(243, 241, 247, 0.5);
+}
+
+.hours-strip__day.is-today {
+  outline: none;
   color: var(--neon-cyan);
-  text-decoration: none;
-  border-bottom: 1px solid rgba(63, 212, 255, 0.4);
-  transition: text-shadow 0.2s ease, border-color 0.2s ease;
+  box-shadow: 0 0 0 2px var(--neon-cyan), 0 0 18px rgba(63, 212, 255, 0.4);
 }
 
-.practical-info a:hover,
-.practical-info a:focus-visible {
-  border-color: var(--neon-cyan);
-  text-shadow: 0 0 8px rgba(63, 212, 255, 0.6);
+.hours-strip__day.is-today .hours-strip__name {
+  color: var(--neon-cyan);
+  text-shadow: 0 0 8px rgba(63, 212, 255, 0.7);
+}
+
+@media (max-width: 420px) {
+  .hours-strip {
+    gap: 0.3rem;
+  }
+
+  .hours-strip__day {
+    padding: 0.6rem 0.1rem;
+    border-radius: 10px;
+  }
+
+  .hours-strip__name {
+    font-size: 0.8rem;
+  }
+
+  .hours-strip__time {
+    font-size: 0.78rem;
+  }
 }
 
 .events-grid {
