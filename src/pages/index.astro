@@ -6,9 +6,36 @@ import EventCard from "../components/EventCard.astro";
 import PracticalInfo from "../components/PracticalInfo.astro";
 import events from "../data/events.json";
 
-const sortedEvents = [...events].sort(
+type Event = (typeof events)[number] & { categorie?: string | null };
+
+const sortedEvents = ([...events] as Event[]).sort(
   (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime(),
 );
+
+// Une puce par catégorie renseignée dans events.json, avec le nombre de soirées.
+const categoryCounts = new Map<string, number>();
+for (const e of sortedEvents) {
+  if (e.categorie) categoryCounts.set(e.categorie, (categoryCounts.get(e.categorie) ?? 0) + 1);
+}
+const categories = [...categoryCounts].map(([label, count]) => ({ label, count }));
+
+// Texte indexé pour la recherche (sans accents, en minuscules).
+const normalize = (s: string) =>
+  s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+const searchText = (e: Event) =>
+  normalize(
+    [
+      e.titre,
+      e.description,
+      e.categorie,
+      e.photographe,
+      new Date(e.date).toLocaleDateString("fr-FR", { month: "long", year: "numeric" }),
+    ]
+      .filter(Boolean)
+      .join(" "),
+  );
+
+const showFilters = sortedEvents.length > 1;
 ---
 
 <Layout
@@ -22,18 +49,261 @@ const sortedEvents = [...events].sort(
 
     <PracticalInfo />
 
-    <section aria-label="Soirées">
+    <section aria-labelledby="events-title">
+      <div class="events-head">
+        <h2 id="events-title" class="events-title">Les soirées</h2>
+        {showFilters && (
+          <p class="events-count" aria-live="polite" data-count>
+            {sortedEvents.length} soirées
+          </p>
+        )}
+      </div>
+
+      {showFilters && (
+        <div class="filter-bar" hidden>
+          {categories.length > 1 && (
+            <div class="select" data-select>
+              <span class="sr-only" id="category-label">Type de soirée</span>
+              <button
+                type="button"
+                class="select__trigger"
+                aria-haspopup="listbox"
+                aria-expanded="false"
+                aria-controls="category-listbox"
+                aria-labelledby="category-label category-value"
+              >
+                <svg class="select__icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M3 5h18l-7 8.5V19l-4 2v-7.5z" />
+                </svg>
+                <span class="select__value" id="category-value">Tous les types</span>
+                <span class="select__more" hidden></span>
+                <svg class="select__chevron" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="m7 10 5 5 5-5" />
+                </svg>
+              </button>
+              <ul
+                class="select__content"
+                id="category-listbox"
+                role="listbox"
+                aria-labelledby="category-label"
+                aria-multiselectable="true"
+                tabindex="-1"
+                hidden
+              >
+                <li class="select__option" role="option" data-category="all" data-label="Tous les types" aria-selected="true">
+                  <svg class="select__check" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>
+                  <span class="select__option-label">Tous les types</span>
+                  <span class="select__count">{sortedEvents.length}</span>
+                </li>
+                <li class="select__separator" role="separator"></li>
+                {categories.map((c) => (
+                  <li class="select__option" role="option" data-category={c.label} data-label={c.label} aria-selected="false">
+                    <span class="select__box" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg></span>
+                    <span class="select__option-label">{c.label}</span>
+                    <span class="select__count">{c.count}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          <label class="search">
+            <span class="sr-only">Rechercher une soirée</span>
+            <svg class="search__icon" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="11" cy="11" r="7" />
+              <path d="m20 20-3.5-3.5" />
+            </svg>
+            <input
+              type="search"
+              class="search__input"
+              placeholder="Rechercher une soirée…"
+              autocomplete="off"
+              spellcheck="false"
+            />
+            <kbd class="search__kbd" aria-hidden="true">/</kbd>
+          </label>
+        </div>
+      )}
+
       <div class="events-grid">
         {sortedEvents.map((event) => (
-          <EventCard
-            slug={event.identifiant}
-            title={event.titre}
-            date={event.date}
-            album={event.dossierPhotos}
-          />
+          <div
+            class="events-grid__item"
+            data-category={event.categorie ?? ""}
+            data-search={searchText(event)}
+          >
+            <EventCard
+              slug={event.identifiant}
+              title={event.titre}
+              date={event.date}
+              album={event.dossierPhotos}
+              category={event.categorie ?? undefined}
+            />
+          </div>
         ))}
+      </div>
+
+      <div class="events-empty" hidden>
+        <p class="events-empty__title">Aucune soirée trouvée</p>
+        <p class="events-empty__text">Essaie un autre mot-clé ou un autre type de soirée.</p>
+        <button type="button" class="btn-outline" data-reset>Réinitialiser les filtres</button>
       </div>
     </section>
   </main>
   <Footer />
 </Layout>
+
+<script>
+  const bar = document.querySelector<HTMLElement>(".filter-bar");
+  if (bar) {
+    const items = [...document.querySelectorAll<HTMLElement>(".events-grid__item")];
+    const select = bar.querySelector<HTMLElement>("[data-select]");
+    const trigger = select?.querySelector<HTMLButtonElement>(".select__trigger");
+    const listbox = select?.querySelector<HTMLElement>(".select__content");
+    const valueEl = select?.querySelector<HTMLElement>(".select__value");
+    const moreEl = select?.querySelector<HTMLElement>(".select__more");
+    const options = [...(select?.querySelectorAll<HTMLElement>(".select__option") ?? [])];
+    const input = bar.querySelector<HTMLInputElement>(".search__input")!;
+    const count = document.querySelector<HTMLElement>("[data-count]");
+    const empty = document.querySelector<HTMLElement>(".events-empty")!;
+
+    const normalize = (s: string) =>
+      s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
+
+    // Types cochés ; vide = tous les types.
+    const selected = new Set<string>();
+
+    const apply = () => {
+      const terms = normalize(input.value).split(/\s+/).filter(Boolean);
+      let visible = 0;
+      for (const item of items) {
+        const matchCat = selected.size === 0 || selected.has(item.dataset.category ?? "");
+        const text = item.dataset.search ?? "";
+        const matchText = terms.every((t) => text.includes(t));
+        item.hidden = !(matchCat && matchText);
+        if (!item.hidden) visible++;
+      }
+      for (const o of options) {
+        const cat = o.dataset.category ?? "";
+        const isSel = cat === "all" ? selected.size === 0 : selected.has(cat);
+        o.setAttribute("aria-selected", String(isSel));
+      }
+      // Résumé dans le bouton : « Tous les types », « Thème » ou « Thème +2 ».
+      const labels = options
+        .filter((o) => selected.has(o.dataset.category ?? ""))
+        .map((o) => o.dataset.label ?? "");
+      if (valueEl) valueEl.textContent = labels[0] ?? "Tous les types";
+      if (moreEl) {
+        moreEl.hidden = labels.length < 2;
+        moreEl.textContent = `+${labels.length - 1}`;
+        moreEl.title = labels.slice(1).join(", ");
+      }
+      trigger?.classList.toggle("is-filtered", selected.size > 0);
+      empty.hidden = visible > 0;
+      if (count) count.textContent = `${visible} soirée${visible > 1 ? "s" : ""}`;
+    };
+
+    // ---- Liste déroulante (Select façon shadcn) ----
+    let activeIndex = -1;
+
+    const setActive = (i: number) => {
+      activeIndex = (i + options.length) % options.length;
+      options.forEach((o, j) => o.classList.toggle("is-active", j === activeIndex));
+      const o = options[activeIndex];
+      o.id ||= `category-option-${activeIndex}`;
+      listbox?.setAttribute("aria-activedescendant", o.id);
+      o.scrollIntoView({ block: "nearest" });
+    };
+
+    const open = () => {
+      if (!trigger || !listbox) return;
+      listbox.hidden = false;
+      trigger.setAttribute("aria-expanded", "true");
+      select?.classList.add("is-open");
+      setActive(0);
+      listbox.focus();
+    };
+
+    const close = (focusTrigger = true) => {
+      if (!trigger || !listbox || listbox.hidden) return;
+      select?.classList.remove("is-open");
+      trigger.setAttribute("aria-expanded", "false");
+      listbox.hidden = true;
+      if (focusTrigger) trigger.focus();
+    };
+
+    // Coche / décoche un type ; « Tous les types » vide la sélection. La liste reste ouverte.
+    const choose = (o: HTMLElement) => {
+      const cat = o.dataset.category ?? "all";
+      if (cat === "all") selected.clear();
+      else if (selected.has(cat)) selected.delete(cat);
+      else selected.add(cat);
+      apply();
+    };
+
+    trigger?.addEventListener("click", () => (listbox?.hidden ? open() : close()));
+    trigger?.addEventListener("keydown", (e) => {
+      if (["ArrowDown", "ArrowUp", "Enter", " "].includes(e.key)) {
+        e.preventDefault();
+        open();
+      }
+    });
+
+    listbox?.addEventListener("keydown", (e) => {
+      switch (e.key) {
+        case "ArrowDown": setActive(activeIndex + 1); break;
+        case "ArrowUp": setActive(activeIndex - 1); break;
+        case "Home": setActive(0); break;
+        case "End": setActive(options.length - 1); break;
+        case "Enter":
+        case " ": choose(options[activeIndex]); break;
+        case "Escape": close(); break;
+        case "Tab": close(false); return;
+        default: {
+          // Saut à l'option qui commence par la lettre tapée.
+          if (e.key.length !== 1) return;
+          const k = normalize(e.key);
+          const i = options.findIndex((o, j) => j > activeIndex && normalize(o.dataset.label ?? "").startsWith(k));
+          const any = options.findIndex((o) => normalize(o.dataset.label ?? "").startsWith(k));
+          if (i >= 0 || any >= 0) setActive(i >= 0 ? i : any);
+          return;
+        }
+      }
+      e.preventDefault();
+    });
+
+    options.forEach((o, i) => {
+      o.addEventListener("click", () => choose(o));
+      o.addEventListener("pointermove", () => activeIndex !== i && setActive(i));
+    });
+
+    document.addEventListener("pointerdown", (e) => {
+      if (select && !select.contains(e.target as Node)) close(false);
+    });
+
+    input.addEventListener("input", apply);
+    input.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && input.value) {
+        input.value = "";
+        apply();
+      }
+    });
+
+    document.querySelector("[data-reset]")?.addEventListener("click", () => {
+      selected.clear();
+      input.value = "";
+      apply();
+      input.focus();
+    });
+
+    // Raccourci « / » pour aller dans la recherche.
+    document.addEventListener("keydown", (e) => {
+      const target = e.target as HTMLElement;
+      if (e.key !== "/" || target.closest("input, textarea, [contenteditable], [role=listbox]")) return;
+      e.preventDefault();
+      input.focus();
+    });
+
+    bar.hidden = false;
+  }
+</script>
