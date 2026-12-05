@@ -7,7 +7,7 @@ import PracticalInfo from "../components/PracticalInfo.astro";
 import events from "../data/events.json";
 
 const sortedEvents = [...events].sort(
-  (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()
+  (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime(),
 );
 ---
 
@@ -18,7 +18,7 @@ const sortedEvents = [...events].sort(
   <Header />
   <main id="main">
     <h1 class="sr-only">Le JukeBar</h1>
-    <p class="hero-tagline">Bar à la rue Bourgogne</p>
+    <p class="hero-tagline">Good Vibes <em>&amp;</em> Cocktails</p>
 
     <PracticalInfo />
 

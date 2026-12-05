@@ -1,49 +1,81 @@
 ---
-import { infos, lienGoogleMaps, telephoneInternational, heureLisible } from "../lib/infos";
+import { infos, heureLisible } from "../lib/infos";
+
+const ABREVIATIONS: Record<string, string> = {
+  lundi: "Lun",
+  mardi: "Mar",
+  mercredi: "Mer",
+  jeudi: "Jeu",
+  vendredi: "Ven",
+  samedi: "Sam",
+  dimanche: "Dim",
+};
 ---
 
-<section class="practical-info" aria-labelledby="practical-info-title">
-  <h2 id="practical-info-title" class="sr-only">Infos pratiques</h2>
+{infos.horaires && (
+  <section class="practical-info" aria-labelledby="practical-info-title">
+    <h2 id="practical-info-title" class="practical-info__title">Horaires</h2>
 
-  <div class="practical-info__grid">
-    <div class="practical-info__item">
-      <h3>Adresse</h3>
-      <address>
-        {infos.adresse.rue}<br />
-        {infos.adresse.codePostal} {infos.adresse.ville}
-      </address>
-      <a href={lienGoogleMaps} target="_blank" rel="noreferrer">Voir sur Google Maps</a>
-    </div>
+    <ul class="hours-strip">
+      {infos.horaires.map((c) => (
+        <li
+          class:list={["hours-strip__day", { "is-closed": !c.ouverture }]}
+          data-jour={c.jour}
+          data-ouverture={c.ouverture}
+          data-fermeture={c.fermeture}
+        >
+          <span class="hours-strip__name" aria-hidden="true">{ABREVIATIONS[c.jour]}</span>
+          <span class="sr-only">{c.jour} :</span>
+          {c.ouverture && c.fermeture ? (
+            <span class="hours-strip__time">
+              <span>{heureLisible(c.ouverture)}</span>
+              <span class="sr-only"> à </span>
+              <span>{heureLisible(c.fermeture)}</span>
+            </span>
+          ) : (
+            <span class="hours-strip__time">Fermé</span>
+          )}
+          <span class="hours-strip__today sr-only" hidden>(aujourd'hui)</span>
+        </li>
+      ))}
+    </ul>
+  </section>
+)}
 
-    {infos.horaires && (
-      <div class="practical-info__item">
-        <h3>Horaires</h3>
-        <dl class="practical-info__hours">
-          {infos.horaires.map((c) => (
-            <div>
-              <dt>{c.jour}</dt>
-              <dd>
-                {c.ouverture && c.fermeture
-                  ? `${heureLisible(c.ouverture)} – ${heureLisible(c.fermeture)}`
-                  : "Fermé"}
-              </dd>
-            </div>
-          ))}
-        </dl>
-      </div>
-    )}
+<script>
+  // Allume le jour de la soirée en cours, à l'heure de Paris.
+  // Après minuit, on reste sur la veille tant que le bar n'a pas fermé (ex. samedi 0h30 → vendredi).
+  const enMinutes = (h: string) => {
+    const [hh, mm] = h.split(":").map(Number);
+    return hh * 60 + mm;
+  };
 
-    <div class="practical-info__item">
-      <h3>Contact</h3>
-      <ul>
-        {infos.telephone && (
-          <li><a href={`tel:${telephoneInternational(infos.telephone)}`}>{infos.telephone}</a></li>
-        )}
-        {infos.email && (
-          <li><a href={`mailto:${infos.email}`}>{infos.email}</a></li>
-        )}
-        <li><a href={infos.instagram}>@lejukebar sur Instagram</a></li>
-      </ul>
-    </div>
-  </div>
-</section>
+  const jours = Array.from(document.querySelectorAll<HTMLLIElement>(".hours-strip__day"));
+  if (jours.length === 7) {
+    const parts = new Intl.DateTimeFormat("fr-FR", {
+      timeZone: "Europe/Paris",
+      weekday: "long",
+      hour: "2-digit",
+      minute: "2-digit",
+      hourCycle: "h23",
+    }).formatToParts(new Date());
+    const get = (type: string) => parts.find((p) => p.type === type)?.value ?? "";
+
+    const maintenant = Number(get("hour")) * 60 + Number(get("minute"));
+    let index = jours.findIndex((li) => li.dataset.jour === get("weekday").toLowerCase());
+
+    if (index !== -1) {
+      const veille = jours[(index + 6) % 7];
+      const { ouverture, fermeture } = veille.dataset;
+      if (ouverture && fermeture) {
+        const finApresMinuit = enMinutes(fermeture) <= enMinutes(ouverture);
+        if (finApresMinuit && maintenant < enMinutes(fermeture)) index = (index + 6) % 7;
+      }
+
+      const actif = jours[index];
+      actif.classList.add("is-today");
+      actif.setAttribute("aria-current", "date");
+      actif.querySelector<HTMLElement>(".hours-strip__today")?.removeAttribute("hidden");
+    }
+  }
+</script>

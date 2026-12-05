@@ -92,7 +92,7 @@ Arrête la vérification avec `Ctrl+C` dans le terminal une fois que tu as vu qu
 
 # Modifier les infos pratiques (horaires, téléphone, email)
 
-Les infos affichées sur la page d'accueil, dans le pied de page et transmises à Google sont toutes dans **un seul fichier** : `src/data/infos.json`.
+Les infos utilisées sur le site (horaires sur la page d'accueil, adresse dans le pied de page) et transmises à Google sont toutes dans **un seul fichier** : `src/data/infos.json`.
 
 ```json
 {
@@ -119,9 +119,9 @@ Les infos affichées sur la page d'accueil, dans le pied de page et transmises �
 
 | Champ | Ce que c'est | Si inconnu |
 |---|---|---|
-| `telephone` | Numéro affiché et cliquable sur mobile | `null` → masqué |
-| `email` | Adresse de contact | `null` → masquée |
-| `horaires` | Un horaire par jour au format `"HH:MM-HH:MM"`, ou `"fermé"` | `null` → le bloc Horaires est masqué |
+| `telephone` | Numéro transmis à Google (non affiché sur la page) | `null` → omis |
+| `email` | Adresse de contact transmise à Google (non affichée sur la page) | `null` → omise |
+| `horaires` | Un horaire par jour au format `"HH:MM-HH:MM"`, ou `"fermé"` | `null` → le bloc Infos pratiques est masqué |
 
 - Pour une fermeture après minuit, écris simplement l'heure du lendemain : `"18:00-02:00"`.
 - Les infos doivent être **identiques** à celles de la fiche Google Business Profile.
