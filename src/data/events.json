@@ -2,6 +2,7 @@
   {
     "identifiant": "ricard",
     "titre": "Soirée Ricard",
+    "categorie": "Partenaire",
     "date": "2026-09-26",
     "dossierPhotos": "ricard",
     "photographe": null,
@@ -12,6 +13,7 @@
   {
     "identifiant": "anniversaire",
     "titre": "2 ans du JukeBar",
+    "categorie": "Anniversaire",
     "date": "2026-10-03",
     "dossierPhotos": "2ans",
     "photographe": "Thelull",
@@ -23,6 +25,7 @@
   {
     "identifiant": "halloween",
     "titre": "Halloween",
+    "categorie": "Thème",
     "date": "2026-10-31",
     "dossierPhotos": "halloween",
     "photographe": null,
