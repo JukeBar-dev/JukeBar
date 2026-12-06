@@ -31,7 +31,7 @@ html {
 }
 
 body {
-  font-family: "Manrope", system-ui, sans-serif;
+  font-family: var(--font-manrope);
   color: var(--text);
   position: relative;
   overflow-x: hidden;
@@ -139,7 +139,7 @@ main {
 
 h1 {
   text-align: center;
-  font-family: "League Spartan", sans-serif;
+  font-family: var(--font-league-spartan);
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.02em;
@@ -154,7 +154,7 @@ h1 {
 
 .hero-tagline {
   text-align: center;
-  font-family: "Instrument Serif", serif;
+  font-family: var(--font-instrument-serif);
   font-weight: 400;
   letter-spacing: 0.01em;
   font-size: clamp(2.7rem, 9vw, 4.4rem);
@@ -180,7 +180,7 @@ main .practical-info__title {
   margin: 0 0 1rem;
   padding-left: 0;
   border-left: 0;
-  font-family: "League Spartan", sans-serif;
+  font-family: var(--font-league-spartan);
   font-size: 0.95rem;
   font-weight: 800;
   letter-spacing: 0.12em;
@@ -210,7 +210,7 @@ main .practical-info__title {
 }
 
 .hours-strip__name {
-  font-family: "League Spartan", sans-serif;
+  font-family: var(--font-league-spartan);
   font-weight: 800;
   font-size: 0.95rem;
   letter-spacing: 0.06em;
@@ -280,7 +280,7 @@ main .practical-info__title {
   margin: 0;
   padding-left: 0;
   border-left: 0;
-  font-family: "League Spartan", sans-serif;
+  font-family: var(--font-league-spartan);
   font-size: 0.95rem;
   font-weight: 800;
   letter-spacing: 0.12em;
@@ -304,7 +304,8 @@ main .practical-info__title {
   margin-bottom: 2rem;
 }
 
-.filter-bar[hidden],
+/* La barre n'existe qu'avec JavaScript (classe ajoutée dans le <head>, avant l'affichage). */
+html:not(.js) .filter-bar,
 .events-grid__item[hidden],
 .events-empty[hidden] {
   display: none;

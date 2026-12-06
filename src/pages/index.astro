@@ -60,7 +60,7 @@ const showFilters = sortedEvents.length > 1;
       </div>
 
       {showFilters && (
-        <div class="filter-bar" hidden>
+        <div class="filter-bar">
           {categories.length > 1 && (
             <div class="select" data-select>
               <span class="sr-only" id="category-label">Type de soirée</span>
@@ -304,6 +304,5 @@ const showFilters = sortedEvents.length > 1;
       input.focus();
     });
 
-    bar.hidden = false;
   }
 </script>
