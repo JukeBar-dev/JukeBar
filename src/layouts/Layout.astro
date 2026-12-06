@@ -1,4 +1,5 @@
 ---
+import { Font } from "astro:assets";
 import "../styles/global.css";
 import BackToTop from "../components/BackToTop.astro";
 import Analytics from "@vercel/analytics/astro";
@@ -64,12 +65,10 @@ const schemas = [barSchema, ...structuredData];
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta name="theme-color" content="#0a0912" />
 
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&family=League+Spartan:wght@700;800;900&family=Instrument+Serif:ital@0;1&display=swap"
-      rel="stylesheet"
-    />
+    <script is:inline>document.documentElement.classList.add("js");</script>
+    <Font cssVariable="--font-instrument-serif" preload={[{ weight: 400, style: "normal" }]} />
+    <Font cssVariable="--font-manrope" preload={[{ weight: 400 }]} />
+    <Font cssVariable="--font-league-spartan" />
 
     <meta property="og:type" content="website" />
     <meta property="og:title" content={title} />
