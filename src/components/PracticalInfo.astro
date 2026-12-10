@@ -1,5 +1,5 @@
 ---
-import { infos, heureLisible } from "../lib/infos";
+import { infos, heureLisible, lienItineraire } from "../lib/infos";
 
 const ABREVIATIONS: Record<string, string> = {
   lundi: "Lun",
@@ -14,7 +14,45 @@ const ABREVIATIONS: Record<string, string> = {
 
 {infos.horaires && (
   <section class="practical-info" aria-labelledby="practical-info-title">
-    <h2 id="practical-info-title" class="practical-info__title">Horaires</h2>
+    <h2 id="practical-info-title" class="practical-info__title">
+      Horaires
+    </h2>
+
+    <!-- Rempli en JS (l'état dépend de l'heure de visite, pas de l'heure du build). -->
+    <div class="open-status" data-open-status hidden>
+      <div class="open-status__group">
+        <p class="open-status__badge" role="status">
+          <span class="open-status__dot" aria-hidden="true"></span>
+          <span class="open-status__label" data-open-label></span>
+          <span class="open-status__sep" aria-hidden="true" data-open-sep></span>
+          <span class="open-status__detail" data-open-detail></span>
+        </p>
+        <a
+          class="open-status__go"
+          href={lienItineraire}
+          target="_blank"
+          rel="noopener"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <polygon points="3 11 22 2 13 21 11 13 3 11" />
+          </svg>
+          <!-- Libellé selon l'état (CSS) : « Y aller maintenant » si ouvert, « Itinéraire » sinon. -->
+          <span class="open-status__go-now">
+            Y aller<span class="open-status__go-extra"> maintenant</span>
+          </span>
+          <span class="open-status__go-route">Itinéraire</span>
+          <span class="sr-only">(Google Maps, nouvel onglet)</span>
+        </a>
+      </div>
+    </div>
 
     <ul class="hours-strip">
       {infos.horaires.map((c) => (
@@ -24,7 +62,9 @@ const ABREVIATIONS: Record<string, string> = {
           data-ouverture={c.ouverture}
           data-fermeture={c.fermeture}
         >
-          <span class="hours-strip__name" aria-hidden="true">{ABREVIATIONS[c.jour]}</span>
+          <span class="hours-strip__name" aria-hidden="true">
+            {ABREVIATIONS[c.jour]}
+          </span>
           <span class="sr-only">{c.jour} :</span>
           {c.ouverture && c.fermeture ? (
             <span class="hours-strip__time">
@@ -35,7 +75,9 @@ const ABREVIATIONS: Record<string, string> = {
           ) : (
             <span class="hours-strip__time">Fermé</span>
           )}
-          <span class="hours-strip__today sr-only" hidden>(aujourd'hui)</span>
+          <span class="hours-strip__today sr-only" hidden>
+            (aujourd'hui)
+          </span>
         </li>
       ))}
     </ul>
@@ -43,39 +85,76 @@ const ABREVIATIONS: Record<string, string> = {
 )}
 
 <script>
-  // Allume le jour de la soirée en cours, à l'heure de Paris.
-  // Après minuit, on reste sur la veille tant que le bar n'a pas fermé (ex. samedi 0h30 → vendredi).
-  const enMinutes = (h: string) => {
-    const [hh, mm] = h.split(":").map(Number);
-    return hh * 60 + mm;
+  import {
+    heureDeParis,
+    statutOuverture,
+    type CreneauJour,
+  } from "../lib/statut";
+
+  // Allume le jour de la soirée en cours et affiche « Ouvert / Fermé », à l'heure de Paris.
+  const FERME_BIENTOT = 30; // minutes
+  const OUVRE_BIENTOT = 60; // minutes
+
+  const heureLisible = (h: string) => {
+    const [hh, mm] = h.split(":");
+    return mm === "00" ? `${Number(hh)}h` : `${Number(hh)}h${mm}`;
   };
 
-  const jours = Array.from(document.querySelectorAll<HTMLLIElement>(".hours-strip__day"));
-  if (jours.length === 7) {
-    const parts = new Intl.DateTimeFormat("fr-FR", {
-      timeZone: "Europe/Paris",
-      weekday: "long",
-      hour: "2-digit",
-      minute: "2-digit",
-      hourCycle: "h23",
-    }).formatToParts(new Date());
-    const get = (type: string) => parts.find((p) => p.type === type)?.value ?? "";
+  const jours = Array.from(
+    document.querySelectorAll<HTMLLIElement>(".hours-strip__day"),
+  );
+  const bloc = document.querySelector<HTMLElement>("[data-open-status]");
 
-    const maintenant = Number(get("hour")) * 60 + Number(get("minute"));
-    let index = jours.findIndex((li) => li.dataset.jour === get("weekday").toLowerCase());
+  function majStatut() {
+    if (jours.length !== 7 || !bloc) return;
+    const creneaux: CreneauJour[] = jours.map((li) => ({
+      jour: li.dataset.jour ?? "",
+      ouverture: li.dataset.ouverture ?? null,
+      fermeture: li.dataset.fermeture ?? null,
+    }));
+    const { jour, minutes } = heureDeParis(new Date());
+    const statut = statutOuverture(creneaux, jour, minutes);
+    if (!statut) return;
 
-    if (index !== -1) {
-      const veille = jours[(index + 6) % 7];
-      const { ouverture, fermeture } = veille.dataset;
-      if (ouverture && fermeture) {
-        const finApresMinuit = enMinutes(fermeture) <= enMinutes(ouverture);
-        if (finApresMinuit && maintenant < enMinutes(fermeture)) index = (index + 6) % 7;
-      }
+    jours.forEach((li, i) => {
+      const actif = i === statut.indexSoiree;
+      li.classList.toggle("is-today", actif);
+      if (actif) li.setAttribute("aria-current", "date");
+      else li.removeAttribute("aria-current");
+      li.querySelector<HTMLElement>(".hours-strip__today")?.toggleAttribute(
+        "hidden",
+        !actif,
+      );
+    });
 
-      const actif = jours[index];
-      actif.classList.add("is-today");
-      actif.setAttribute("aria-current", "date");
-      actif.querySelector<HTMLElement>(".hours-strip__today")?.removeAttribute("hidden");
+    const label = bloc.querySelector<HTMLElement>("[data-open-label]")!;
+    const detail = bloc.querySelector<HTMLElement>("[data-open-detail]")!;
+
+    if (statut.ouvert) {
+      const bientot = statut.minutesRestantes <= FERME_BIENTOT;
+      bloc.dataset.state = bientot ? "closing" : "open";
+      label.textContent = bientot ? "Ferme bientôt" : "Ouvert";
+      detail.textContent = `jusqu'à ${heureLisible(statut.fermeture)}`;
+    } else {
+      const p = statut.prochain;
+      const bientot = !!p && p.minutesAvant <= OUVRE_BIENTOT;
+      bloc.dataset.state = bientot ? "opening" : "closed";
+      label.textContent = bientot ? "Ouvre bientôt" : "Fermé";
+      detail.textContent = !p
+        ? ""
+        : bientot
+          ? `à ${heureLisible(p.ouverture)}`
+          : p.decalageJours === 0
+            ? `ouvre à ${heureLisible(p.ouverture)}`
+            : p.decalageJours === 7
+              ? `ouvre ${p.jour} prochain à ${heureLisible(p.ouverture)}`
+              : `ouvre ${p.decalageJours === 1 ? "demain" : p.jour} à ${heureLisible(p.ouverture)}`;
     }
+    bloc.querySelector<HTMLElement>("[data-open-sep]")!.hidden = !detail.textContent;
+    bloc.hidden = false;
   }
+
+  majStatut();
+  // Page laissée ouverte (ex. sur un téléphone) : on rafraîchit chaque minute.
+  setInterval(majStatut, 60_000);
 </script>

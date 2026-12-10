@@ -32,5 +32,16 @@
     "lienPhotographe": null,
     "description": "La Bête est passée par là et les monstres étaient de sortie au JukeBar",
     "afficheMessageAlcool": false
+  },
+  {
+    "identifiant": "jager1",
+    "titre": "Soirée Jägermeister",
+    "categorie": "Partenaire",
+    "date": "2026-12-04",
+    "dossierPhotos": "jager",
+    "photographe": null,
+    "lienPhotographe": null,
+    "description": "Soirée Jägermeister au Jukebar",
+    "afficheMessageAlcool": true
   }
 ]
