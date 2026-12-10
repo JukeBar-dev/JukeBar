@@ -90,3 +90,8 @@ export function horairesSchema() {
       closes: c.fermeture,
     }));
 }
+
+/** Itinéraire vers le bar (Google Maps ouvre l'app sur mobile, avec la position actuelle comme départ). */
+export const lienItineraire = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(
+  `${infos.nom}, ${infos.adresseComplete}`,
+)}`;
